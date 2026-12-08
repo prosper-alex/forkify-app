@@ -7,8 +7,8 @@ async function fetchJson(url, signal) {
   return response.json();
 }
 
-export async function fetchCategories() {
-  const data = await fetchJson(`${API}/list.php?c=list`);
+export async function fetchCategories(signal) {
+  const data = await fetchJson(`${API}/list.php?c=list`, signal);
   const categories =
     data?.meals?.map((item) => ({
       id: item.strCategory,
@@ -24,21 +24,25 @@ export async function fetchMeals(query, signal, category) {
       signal,
     );
     const minimal = data?.meals ?? [];
-    return minimal.map((m) => ({
-      id: m.idMeal,
-      title: m.strMeal,
-      category,
-      area: "",
-      description: category,
-      image: m.strMealThumb,
-      time: 30,
-      servings: 2,
-      difficulty: "Home Cook",
-      tags: [category.toLowerCase()],
-      ingredients: [],
-      steps: ["Open the recipe for full details."],
-      nutrition: { calories: "—", protein: "—", carbs: "—", fat: "—" },
-    }));
+    return minimal
+      .filter((m) =>
+        m.strMeal.toLowerCase().includes((query || "").trim().toLowerCase()),
+      )
+      .map((m) => ({
+        id: m.idMeal,
+        title: m.strMeal,
+        category,
+        area: "",
+        description: category,
+        image: m.strMealThumb,
+        time: 30,
+        servings: 2,
+        difficulty: "Home Cook",
+        tags: [category.toLowerCase()],
+        ingredients: [],
+        steps: ["Open the recipe for full details."],
+        nutrition: { calories: "—", protein: "—", carbs: "—", fat: "—" },
+      }));
   }
 
   const searchTerm = (query || "").trim() || FALLBACK_QUERY;
@@ -49,9 +53,12 @@ export async function fetchMeals(query, signal, category) {
   return mapMeals(data?.meals ?? []);
 }
 
-export async function fetchMealById(id) {
+export async function fetchMealById(id, signal) {
   if (!id) return null;
-  const data = await fetchJson(`${API}/lookup.php?i=${id}`);
+  const data = await fetchJson(
+    `${API}/lookup.php?i=${encodeURIComponent(id)}`,
+    signal,
+  );
   return mapMeals(data?.meals ?? [])[0] ?? null;
 }
 

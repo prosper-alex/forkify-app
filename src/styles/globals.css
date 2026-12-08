@@ -7,13 +7,36 @@
 :root {
   --font-body: "Manrope", "Segoe UI", "Inter", sans-serif;
   --font-display: "Sora", "Avenir Next", "Segoe UI", sans-serif;
-  --ui-gradient-primary: linear-gradient(120deg, #f59e0b 0%, #f97316 45%, #ea580c 100%);
-  --ui-gradient-soft: linear-gradient(135deg, #fff7ed 0%, #ffedd5 55%, #fffbeb 100%);
+  --ui-gradient-primary: linear-gradient(
+    120deg,
+    #f59e0b 0%,
+    #f97316 45%,
+    #ea580c 100%
+  );
+  --ui-gradient-soft: linear-gradient(
+    135deg,
+    #fff7ed 0%,
+    #ffedd5 55%,
+    #fffbeb 100%
+  );
 }
 
 html,
 body {
   font-family: var(--font-body);
+}
+
+/* Allow long recipe and grocery names to reflow inside grid and flex items. */
+main {
+  overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+  .btn,
+  button.badge {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
 .font-display {

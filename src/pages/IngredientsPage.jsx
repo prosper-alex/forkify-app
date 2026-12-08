@@ -25,11 +25,13 @@ export default function IngredientsPage() {
   useDocumentTitle("Ingredients");
 
   return (
-    <section className="flex flex-col gap-6 pb-12">
+    <section className="flex w-full min-w-0 flex-col gap-6 pb-12">
       <PageTitle
         title="Ingredients"
         subtitle="Shop your pantry"
-        action={<button className="btn btn-sm btn-primary">See suggestions</button>}
+        action={
+          <button className="btn btn-sm btn-primary">See suggestions</button>
+        }
       />
       <div className="rounded-2xl border border-base-200 bg-base-100 p-5">
         <ChipsRow items={ingredientsSample} label="ingredients" />

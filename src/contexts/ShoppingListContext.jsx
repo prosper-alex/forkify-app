@@ -4,7 +4,8 @@ import useLocalStorageState from "../hooks/useLocalStorageState.jsx";
 const ShoppingListContext = createContext(null);
 
 function newId() {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) return crypto.randomUUID();
+  if (typeof crypto !== "undefined" && crypto.randomUUID)
+    return crypto.randomUUID();
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
@@ -33,7 +34,12 @@ export function ShoppingListProvider({ children }) {
 
       setItems((prev) => {
         const existing = new Set(prev.map((p) => normalizeName(p.name)));
-        const deduped = incoming.filter((i) => !existing.has(normalizeName(i.name)));
+        const deduped = incoming.filter((i) => {
+          const name = normalizeName(i.name);
+          if (existing.has(name)) return false;
+          existing.add(name);
+          return true;
+        });
         return [...deduped, ...prev];
       });
     },
@@ -43,7 +49,9 @@ export function ShoppingListProvider({ children }) {
   const addIngredientsFromRecipe = useCallback(
     (recipe) => {
       const ingredients = recipe?.ingredients ?? [];
-      addItems(ingredients.map((name) => ({ name, quantity: "", checked: false })));
+      addItems(
+        ingredients.map((name) => ({ name, quantity: "", checked: false })),
+      );
     },
     [addItems],
   );
@@ -95,12 +103,16 @@ export function ShoppingListProvider({ children }) {
     ],
   );
 
-  return <ShoppingListContext.Provider value={value}>{children}</ShoppingListContext.Provider>;
+  return (
+    <ShoppingListContext.Provider value={value}>
+      {children}
+    </ShoppingListContext.Provider>
+  );
 }
 
 export function useShoppingList() {
   const ctx = useContext(ShoppingListContext);
-  if (!ctx) throw new Error("useShoppingList must be used within ShoppingListProvider");
+  if (!ctx)
+    throw new Error("useShoppingList must be used within ShoppingListProvider");
   return ctx;
 }
-

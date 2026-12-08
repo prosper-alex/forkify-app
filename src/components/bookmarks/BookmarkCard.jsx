@@ -1,5 +1,6 @@
 import BookmarkToggleButton from "./BookmarkToggleButton.jsx";
 import { useBookmarks } from "../../contexts/BookmarksContext.jsx";
+import { Link } from "react-router-dom";
 
 export default function BookmarkCard({ meal, onRemove }) {
   const { isBookmarked, removeBookmark } = useBookmarks();
@@ -34,7 +35,14 @@ export default function BookmarkCard({ meal, onRemove }) {
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="text-lg font-semibold leading-tight">{meal.title}</h3>
+        <h3 className="text-lg font-semibold leading-tight">
+          <Link
+            to={`/meal/${meal.id}`}
+            className="hover:text-amber-600 focus-visible:outline-2 focus-visible:outline-amber-500"
+          >
+            {meal.title}
+          </Link>
+        </h3>
         <p className="text-sm text-base-content/70">
           {[meal.area, meal.category].filter(Boolean).join(" • ")}
         </p>
@@ -52,4 +60,3 @@ export default function BookmarkCard({ meal, onRemove }) {
     </article>
   );
 }
-

@@ -14,7 +14,7 @@ export default function MealCard({
   return (
     <article
       onClick={onSelect}
-      className={`group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-base-100 shadow-sm transition hover:-translate-y-0.5 hover:shadow ${
+      className={`group flex h-full min-w-0 w-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-base-100 shadow-sm transition hover:-translate-y-0.5 hover:shadow ${
         active ? "border-amber-400 ring-2 ring-amber-200/80" : "border-base-200"
       }`}
     >
@@ -39,11 +39,24 @@ export default function MealCard({
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <header className="space-y-1">
-          <h3 className="text-lg font-semibold leading-tight text-base-content">{recipe.title}</h3>
-          <p className="text-sm text-base-content/70 line-clamp-2">{recipe.description}</p>
+          <h3 className="text-lg font-semibold leading-tight text-base-content">
+            <button
+              type="button"
+              className="text-left focus-visible:outline-2 focus-visible:outline-amber-500"
+              onClick={(event) => {
+                event.stopPropagation();
+                onSelect?.();
+              }}
+            >
+              {recipe.title}
+            </button>
+          </h3>
+          <p className="text-sm text-base-content/70 line-clamp-2">
+            {recipe.description}
+          </p>
         </header>
-        <div className="mt-auto flex items-end justify-between gap-3">
-          <div className="flex flex-wrap gap-2 text-xs">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap gap-2 text-xs">
             {recipe.tags.map((tag) => (
               <span
                 key={tag}
@@ -57,7 +70,7 @@ export default function MealCard({
           {showDetailsButton && (
             <button
               type="button"
-              className="btn btn-xs rounded-full border-0 bg-amber-500 text-white hover:bg-amber-600 lg:hidden"
+              className="btn btn-sm shrink-0 rounded-full border-0 bg-amber-500 text-white hover:bg-amber-600 lg:hidden"
               onClick={(e) => {
                 e.stopPropagation();
                 onSelect?.();
@@ -71,4 +84,3 @@ export default function MealCard({
     </article>
   );
 }
-

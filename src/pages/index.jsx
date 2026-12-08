@@ -6,21 +6,8 @@ import SearchBar from "../components/search-history/SearchBar.jsx";
 import RecentChips from "../components/search-history/RecentChips.jsx";
 import MealCard from "../components/recipes/MealCard.jsx";
 import MealDetailPanel from "../components/recipes/MealDetailPanel.jsx";
-import SectionHeader from "../components/layout/SectionHeader.jsx";
 import useDocumentTitle from "../hooks/useDocumentTitle.jsx";
 import { fetchCategories, fetchMealById, fetchMeals } from "../utils/mealdb.js";
-
-const areasSample = ["Italian", "Mexican", "Japanese", "Indian", "French", "Greek"];
-const ingredientsSample = [
-  "Chicken",
-  "Beef",
-  "Tomato",
-  "Onion",
-  "Garlic",
-  "Basil",
-  "Rice",
-  "Pasta",
-];
 
 export default function IndexPage() {
   const navigate = useNavigate();
@@ -71,7 +58,8 @@ export default function IndexPage() {
   );
 
   const selectedRecipe =
-    detailQuery.data || filteredMeals.find((m) => m.id === selectedId);
+    (detailQuery.data?.id === selectedId ? detailQuery.data : null) ||
+    filteredMeals.find((m) => m.id === selectedId);
   const tags = categoriesQuery.data ?? [{ id: "all", label: "All" }];
   const pageSize = 8;
   const totalPages = Math.max(1, Math.ceil(filteredMeals.length / pageSize));
@@ -121,7 +109,7 @@ export default function IndexPage() {
       scroller.removeEventListener("scroll", updateScrollState);
       window.removeEventListener("resize", updateScrollState);
     };
-  }, [selectedId, selectedRecipe]);
+  }, [selectedId, selectedRecipe, desktopLayout]);
 
   const addHistory = (term) => {
     if (!term.trim()) return;
@@ -132,13 +120,14 @@ export default function IndexPage() {
   };
 
   return (
-    <section className="flex flex-col gap-8 pb-16">
+    <section className="flex w-full min-w-0 flex-col gap-6 pb-8 sm:gap-8 sm:pb-16">
       <Hero history={history} onSelectChip={(term) => setQuery(term)} />
 
       <div
         id="recipes"
-        className="scroll-mt-28 flex flex-col gap-4 rounded-2xl border border-base-200 bg-base-100 p-6 shadow-sm">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        className="scroll-mt-28 flex flex-col gap-4 rounded-2xl border border-base-200 bg-base-100 p-4 shadow-sm sm:p-6"
+      >
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <SearchBar
             value={query}
             onChange={setQuery}
@@ -150,7 +139,7 @@ export default function IndexPage() {
             }
             onClearHistory={() => setHistory([])}
           />
-          <div className="flex items-center gap-2 text-sm text-base-content/70">
+          <div className="flex shrink-0 flex-wrap items-center gap-2 text-sm text-base-content/70">
             <span className="badge badge-sm min-w-[7.5rem] justify-center bg-amber-100 px-2 font-semibold tabular-nums text-amber-700">
               {mealsQuery.loading ? "..." : filteredMeals.length} matches
             </span>
@@ -178,12 +167,14 @@ export default function IndexPage() {
                   key={tag.id}
                   type="button"
                   data-category={tag.id}
+                  aria-pressed={isActive}
                   onClick={handleCategoryClick}
                   className={`btn btn-sm rounded-full ${
                     isActive
                       ? "btn-primary border-0 bg-amber-500 text-white"
                       : "btn-ghost border border-base-300 bg-base-100 text-base-content hover:bg-base-200/60"
-                  }`}>
+                  }`}
+                >
                   {" "}
                   {tag.label}
                 </button>
@@ -195,27 +186,27 @@ export default function IndexPage() {
 
       <div className="flex flex-col gap-6 lg:flex-row">
         <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <div className="flex min-w-0 flex-wrap gap-4">
+          <div
+            className={`grid min-w-0 gap-4 sm:grid-cols-2 ${selectedId ? "xl:grid-cols-3" : "lg:grid-cols-3 xl:grid-cols-4"}`}
+          >
             {mealsQuery.loading && (
-              <div className="w-full flex items-center justify-center rounded-2xl border border-base-200 bg-base-100 p-10">
+              <div className="col-span-full w-full flex items-center justify-center rounded-2xl border border-base-200 bg-base-100 p-10">
                 <span className="loading loading-dots loading-lg text-amber-500" />
               </div>
             )}
 
             {!mealsQuery.loading &&
               pagedMeals.map((recipe) => (
-                <div
-                  key={recipe.id}
-                  className={`flex basis-full sm:basis-[48%] ${
-                    selectedId ? "lg:basis-[31%]" : "lg:basis-[23%]"
-                  }`}>
+                <div key={recipe.id} className="flex min-w-0">
                   <MealCard
                     recipe={recipe}
                     active={selectedId && recipe.id === selectedId}
                     showDetailsButton={!desktopLayout}
                     onSelect={() => {
                       if (desktopLayout) {
-                        setSelectedId((prev) => (prev === recipe.id ? "" : recipe.id));
+                        setSelectedId((prev) =>
+                          prev === recipe.id ? "" : recipe.id,
+                        );
                       } else navigate(`/meal/${recipe.id}`);
                     }}
                   />
@@ -223,7 +214,7 @@ export default function IndexPage() {
               ))}
 
             {!mealsQuery.loading && filteredMeals.length === 0 && (
-              <div className="w-full flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-base-300 bg-base-100 p-10 text-center text-base-content/70">
+              <div className="col-span-full w-full flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-base-300 bg-base-100 p-10 text-center text-base-content/70">
                 <p className="text-lg font-semibold text-base-content">
                   No recipes found
                 </p>
@@ -234,34 +225,41 @@ export default function IndexPage() {
 
           {!mealsQuery.loading && filteredMeals.length > 0 && (
             <div className="rounded-2xl border border-base-200 bg-base-100 px-4 py-3">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
                 <p className="text-sm text-base-content/70">
-                  Showing <span className="font-semibold">{startIndex + 1}</span>-
+                  Showing{" "}
+                  <span className="font-semibold">{startIndex + 1}</span>-
                   <span className="font-semibold">{endIndex}</span> of{" "}
                   <span className="font-semibold">{filteredMeals.length}</span>{" "}
                   recipes
                 </p>
-                <div className="flex items-center gap-2">
+                <nav
+                  aria-label="Recipe pages"
+                  className="flex flex-wrap items-center gap-2"
+                >
                   <button
                     type="button"
                     className="btn btn-sm btn-ghost border border-base-300 disabled:opacity-40"
                     onClick={() => setCurrentPage(1)}
-                    disabled={currentPage === 1}>
+                    disabled={currentPage === 1}
+                  >
                     First
                   </button>
                   <button
                     type="button"
                     className="btn btn-sm btn-ghost border border-base-300 disabled:opacity-40"
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}>
+                    disabled={currentPage === 1}
+                  >
                     Prev
                   </button>
-                  <div className="flex items-center gap-1">
+                  <div className="order-first flex w-full flex-wrap items-center gap-1 sm:order-none sm:w-auto">
                     {pageButtons.map((page, index) =>
                       page === "..." ? (
                         <span
                           key={`ellipsis-${index}`}
-                          className="px-2 text-base-content/60">
+                          className="px-2 text-base-content/60"
+                        >
                           ...
                         </span>
                       ) : (
@@ -269,11 +267,16 @@ export default function IndexPage() {
                           key={page}
                           type="button"
                           onClick={() => setCurrentPage(page)}
+                          aria-label={`Page ${page}`}
+                          aria-current={
+                            page === currentPage ? "page" : undefined
+                          }
                           className={`btn btn-sm min-w-9 ${
                             page === currentPage
                               ? "border-0 bg-amber-500 text-white"
                               : "btn-ghost border border-base-300"
-                          }`}>
+                          }`}
+                        >
                           {page}
                         </button>
                       ),
@@ -285,35 +288,36 @@ export default function IndexPage() {
                     onClick={() =>
                       setCurrentPage((p) => Math.min(totalPages, p + 1))
                     }
-                    disabled={currentPage === totalPages}>
+                    disabled={currentPage === totalPages}
+                  >
                     Next
                   </button>
                   <button
                     type="button"
                     className="btn btn-sm btn-ghost border border-base-300 disabled:opacity-40"
                     onClick={() => setCurrentPage(totalPages)}
-                    disabled={currentPage === totalPages}>
+                    disabled={currentPage === totalPages}
+                  >
                     Last
                   </button>
-                </div>
+                </nav>
               </div>
             </div>
           )}
         </div>
 
         <aside
-          className={`hidden overflow-hidden transition-all duration-500 ease-out lg:sticky lg:top-24 lg:flex lg:h-[calc(100vh-7rem)] lg:self-start ${
-            selectedId
-              ? "lg:flex-[0_1_33%] opacity-100"
-              : "lg:flex-[0_1_0%] opacity-0 pointer-events-none"
-          }`}>
+          className={`${selectedId ? "hidden lg:block" : "hidden"} min-w-0 lg:sticky lg:top-24 lg:h-[calc(100dvh-7rem)] lg:w-[22rem] lg:shrink-0 lg:self-start xl:w-[25rem]`}
+        >
           <div
-            className={`relative min-h-0 h-full rounded-2xl border border-base-200 bg-base-100 p-6 shadow-lg transition-transform duration-500 ease-out ${
+            className={`relative min-h-0 h-full w-full rounded-2xl border border-base-200 bg-base-100 p-6 shadow-lg transition-transform duration-500 ease-out ${
               selectedId ? "translate-x-0" : "translate-x-10"
-            }`}>
+            }`}
+          >
             <div
               ref={detailScrollRef}
-              className="detail-panel-scroll min-h-0 h-full overflow-y-auto overscroll-contain pb-2 pr-2">
+              className="detail-panel-scroll min-h-0 h-full overflow-y-auto overscroll-contain pb-2 pr-2"
+            >
               <MealDetailPanel
                 recipe={selectedRecipe}
                 loading={detailQuery.loading}
@@ -328,8 +332,12 @@ export default function IndexPage() {
                 title="Scroll down"
                 className="absolute bottom-4 right-4 btn btn-circle btn-sm border-0 bg-amber-500 text-white shadow-lg shadow-amber-500/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-amber-600"
                 onClick={() => {
-                  detailScrollRef.current?.scrollBy({ top: 220, behavior: "smooth" });
-                }}>
+                  detailScrollRef.current?.scrollBy({
+                    top: 220,
+                    behavior: "smooth",
+                  });
+                }}
+              >
                 ↓
               </button>
             )}
@@ -342,14 +350,14 @@ export default function IndexPage() {
 
 function Hero({ history, onSelectChip }) {
   return (
-    <div className="relative overflow-hidden rounded-3xl  bg-linear-to-r from-amber-100 via-orange-50 to-rose-100 px-8 py-10 shadow-lg ring-1 ring-orange-200/60">
+    <div className="relative overflow-hidden rounded-3xl  bg-linear-to-r from-amber-100 via-orange-50 to-rose-100 px-4 py-6 shadow-lg sm:px-6 sm:py-8 lg:px-8 lg:py-10 ring-1 ring-orange-200/60">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.9),transparent_45%)]" />
-      <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-        <div className="max-w-2xl space-y-3">
+      <div className="relative flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0 max-w-2xl space-y-3">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-600">
             Forkify Kitchen
           </p>
-          <h1 className="text-4xl font-bold text-slate-900 md:text-5xl">
+          <h1 className="text-3xl font-bold text-slate-900 sm:text-4xl lg:text-5xl">
             Find a recipe, cook it fully, and enjoy the win.
           </h1>
           <p className="text-base text-slate-700 md:text-lg">
@@ -358,7 +366,7 @@ function Hero({ history, onSelectChip }) {
             nutrition at a glance.
           </p>
           <div className="flex flex-wrap gap-3 text-sm text-slate-700">
-            <span className="badge badge-outline border-amber-300 bg-white text-amber-700">
+            <span className="badge h-auto min-h-6 max-w-full whitespace-normal badge-outline border-amber-300 bg-white text-amber-700">
               No scrolling safari - full details on the right
             </span>
             <span className="badge badge-outline border-rose-200 bg-white text-rose-700">
@@ -369,7 +377,7 @@ function Hero({ history, onSelectChip }) {
             <RecentChips items={history} onSelect={onSelectChip} />
           </div>
         </div>
-        <div className="relative">
+        <div className="relative min-w-0 xl:w-72 xl:shrink-0">
           <div className="glass rounded-2xl bg-white/60 p-5 shadow">
             <dl className="grid grid-cols-2 gap-4 text-sm text-slate-700">
               <Stat label="Recipes" value="Live" />
@@ -388,8 +396,9 @@ function Stat({ label, value }) {
   return (
     <div>
       <dt className="text-xs uppercase text-slate-500">{label}</dt>
-      <dd className="text-2xl font-semibold text-slate-900">{value}</dd>
+      <dd className="text-xl font-semibold text-slate-900 sm:text-2xl">
+        {value}
+      </dd>
     </div>
   );
 }
-
