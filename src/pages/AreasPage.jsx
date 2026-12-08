@@ -25,7 +25,7 @@ export default function AreasPage() {
   useDocumentTitle("Cuisines");
 
   return (
-    <section className="flex flex-col gap-6 pb-12">
+    <section className="flex w-full min-w-0 flex-col gap-6 pb-12">
       <PageTitle
         title="Cuisines"
         subtitle="Explore by area"

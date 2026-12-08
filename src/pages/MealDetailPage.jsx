@@ -14,14 +14,18 @@ export default function MealDetailPage() {
   useDocumentTitle(recipe?.title || "Recipe details");
 
   const handleBack = () => {
-    if (window.history.length > 1) navigate(-1);
+    if (window.history.state?.idx > 0) navigate(-1);
     else navigate("/", { replace: true });
   };
 
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-12">
       <div className="flex items-center justify-between gap-3">
-        <button type="button" className="btn btn-sm btn-ghost" onClick={handleBack}>
+        <button
+          type="button"
+          className="btn btn-sm btn-ghost"
+          onClick={handleBack}
+        >
           ← Back
         </button>
         <Link to="/" className="btn btn-sm btn-ghost">
@@ -29,8 +33,10 @@ export default function MealDetailPage() {
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-base-200 bg-base-100 p-6 shadow-lg">
-        {mealQuery.loading && !recipe ? (
+      <div className="rounded-2xl border border-base-200 bg-base-100 p-4 shadow-lg sm:p-6">
+        {mealQuery.error ? (
+          <MealDetailPanel error={mealQuery.error} />
+        ) : mealQuery.loading && !recipe ? (
           <div className="flex items-center justify-center gap-2 py-12 text-base-content/70">
             <span className="loading loading-dots loading-lg text-amber-500" />
             <p>Loading recipe…</p>
@@ -40,7 +46,11 @@ export default function MealDetailPage() {
             Recipe not found.
           </div>
         ) : (
-          <MealDetailPanel recipe={recipe} loading={mealQuery.loading} error={mealQuery.error} />
+          <MealDetailPanel
+            recipe={recipe}
+            loading={mealQuery.loading}
+            error={mealQuery.error}
+          />
         )}
       </div>
     </section>

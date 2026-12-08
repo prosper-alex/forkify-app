@@ -17,11 +17,12 @@ export default function SearchBar({
     const handler = (e) => {
       if (!containerRef.current?.contains(e.target)) setOpen(false);
     };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("pointerdown", handler);
+    return () => document.removeEventListener("pointerdown", handler);
   }, []);
 
   const handleKeyDown = (e) => {
+    if (e.key === "Escape") setOpen(false);
     if (e.key === "Enter") {
       onSubmit?.(value);
       setOpen(false);
@@ -29,16 +30,18 @@ export default function SearchBar({
   };
 
   return (
-    <div className="relative w-full" ref={containerRef}>
-      <div className="flex items-center gap-3 rounded-xl bg-base-200 px-4 py-2 focus-within:ring-2 focus-within:ring-amber-400">
+    <div className="relative w-full min-w-0" ref={containerRef}>
+      <div className="flex items-center gap-2 rounded-xl bg-base-200 px-4 py-2 focus-within:ring-2 focus-within:ring-amber-400">
         <SearchIcon />
         <input
+          type="search"
+          aria-label="Search meals"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onFocus={() => setOpen(true)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="input input-ghost w-full bg-transparent focus:outline-none"
+          className="input input-ghost w-full min-w-0 flex-1 bg-transparent focus:outline-none"
         />
         {value && (
           <button
@@ -52,7 +55,7 @@ export default function SearchBar({
       </div>
 
       {open && (
-        <div className="absolute left-0 right-0 mt-2 rounded-2xl border border-base-200 bg-base-100 p-3 shadow-lg">
+        <div className="absolute left-0 right-0 z-20 mt-2 rounded-2xl border border-base-200 bg-base-100 p-3 shadow-lg">
           <div className="flex items-center justify-between pb-2">
             <p className="text-xs uppercase tracking-[0.2em] text-base-content/60">
               Recent searches
@@ -77,14 +80,18 @@ export default function SearchBar({
                 >
                   <button
                     type="button"
-                    className="text-sm text-left font-medium"
-                    onClick={() => onSelectHistory?.(item)}
+                    className="min-w-0 flex-1 break-words py-2 text-sm text-left font-medium"
+                    onClick={() => {
+                      onSelectHistory?.(item);
+                      setOpen(false);
+                    }}
                   >
                     {item}
                   </button>
                   <button
                     type="button"
                     className="btn btn-ghost btn-xs"
+                    aria-label={`Remove search: ${item}`}
                     onClick={() => onRemoveHistory?.(item)}
                   >
                     x
@@ -107,7 +114,7 @@ function SearchIcon() {
       fill="none"
       stroke="currentColor"
       strokeWidth="1.5"
-      className="h-5 w-5 text-base-content/60"
+      className="h-5 w-5 shrink-0 text-base-content/60"
     >
       <path
         strokeLinecap="round"
@@ -117,4 +124,3 @@ function SearchIcon() {
     </svg>
   );
 }
-

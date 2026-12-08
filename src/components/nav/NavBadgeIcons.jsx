@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 export default function NavBadgeIcons({ bookmarks = 0, shopping = 0 }) {
   return (
     <div className="flex items-center gap-3">
@@ -19,11 +21,11 @@ function BadgeIcon({ label, count, iconPath }) {
   const display = count > 99 ? "99+" : count.toString();
   const isBookmark = label === "Bookmarks";
   return (
-    <button
-      type="button"
+    <Link
+      to={isBookmark ? "/bookmarks" : "/shopping-list"}
       className="relative btn btn-circle btn-ghost text-base-content transition-all duration-300 ease-out hover:scale-105 hover:bg-amber-100/70 hover:text-amber-700 active:scale-95"
       title={label}
-      aria-label={label}
+      aria-label={`${label}: ${count}`}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -38,6 +40,6 @@ function BadgeIcon({ label, count, iconPath }) {
       <span className="badge indicator-item badge-sm absolute -right-1 -top-1 border-0 bg-amber-500 text-white">
         {display}
       </span>
-    </button>
+    </Link>
   );
 }

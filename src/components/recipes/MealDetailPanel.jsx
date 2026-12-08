@@ -43,7 +43,10 @@ export default function MealDetailPanel({
 
   const handleAddIngredients = () => {
     if (!canAddIngredients) {
-      setNotice({ type: "info", text: "Open a recipe with ingredients to add it." });
+      setNotice({
+        type: "info",
+        text: "Open a recipe with ingredients to add it.",
+      });
       return;
     }
     addIngredientsFromRecipe(recipe);
@@ -54,8 +57,8 @@ export default function MealDetailPanel({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
+    <div className="min-w-0 space-y-6 break-words">
+      <div className="flex flex-col gap-3">
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-base-content/60">
             Complete recipe
@@ -65,8 +68,11 @@ export default function MealDetailPanel({
           </h2>
           <p className="text-sm text-base-content/70">{recipe.description}</p>
         </div>
-        <div className="flex items-center gap-2">
-          <BookmarkToggleButton on={bookmarked} onToggle={() => toggleBookmark(recipe)} />
+        <div className="flex flex-wrap items-center gap-2">
+          <BookmarkToggleButton
+            on={bookmarked}
+            onToggle={() => toggleBookmark(recipe)}
+          />
           <span className="badge badge-lg bg-amber-100 text-amber-700">
             {recipe.time} min
           </span>
@@ -76,14 +82,16 @@ export default function MealDetailPanel({
               aria-label="Close recipe panel"
               title="Close"
               onClick={onClose}
-              className="btn btn-circle btn-sm btn-ghost border border-base-200 transition-all duration-200 hover:border-amber-300 hover:bg-amber-100/70">
+              className="btn btn-circle btn-sm btn-ghost border border-base-200 transition-all duration-200 hover:border-amber-300 hover:bg-amber-100/70"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
-                className="h-4 w-4">
+                className="h-4 w-4"
+              >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -134,10 +142,14 @@ export default function MealDetailPanel({
       </div>
 
       <div className="space-y-2">
-        <AddToShoppingButton onClick={handleAddIngredients} disabled={!canAddIngredients} />
+        <AddToShoppingButton
+          onClick={handleAddIngredients}
+          disabled={!canAddIngredients}
+        />
         {!canAddIngredients && (
           <p className="text-xs text-base-content/50">
-            Some category results are previews — open a recipe to load ingredients.
+            Some category results are previews — open a recipe to load
+            ingredients.
           </p>
         )}
       </div>
@@ -150,7 +162,8 @@ export default function MealDetailPanel({
           {recipe.ingredients.map((item, index) => (
             <li
               key={`${item}-${index}`}
-              className="flex items-start gap-2 rounded-lg bg-base-200/60 px-3 py-2">
+              className="flex items-start gap-2 rounded-lg bg-base-200/60 px-3 py-2"
+            >
               <span className="mt-0.5 h-2 w-2 rounded-full bg-amber-500" />
               <span className="flex-1">{item}</span>
               <span className="text-xs text-base-content/50">#{index + 1}</span>
@@ -167,7 +180,8 @@ export default function MealDetailPanel({
           {recipe.steps.map((step, index) => (
             <li
               key={`${step}-${index}`}
-              className="rounded-lg border border-base-200 bg-base-50 px-3 py-2 leading-relaxed">
+              className="rounded-lg border border-base-200 bg-base-50 px-3 py-2 leading-relaxed"
+            >
               <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 text-xs font-semibold text-amber-700">
                 {index + 1}
               </span>

@@ -22,13 +22,18 @@ export default function useApi(
       setError(null);
       try {
         const result = await fetcher(controller.signal, overrideDeps);
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || controller.signal.aborted) return;
         setData(result);
       } catch (err) {
-        if (err.name === "AbortError") return;
+        if (
+          !mountedRef.current ||
+          controller.signal.aborted ||
+          err.name === "AbortError"
+        )
+          return;
         setError(err);
       } finally {
-        if (mountedRef.current) setLoading(false);
+        if (mountedRef.current && !controller.signal.aborted) setLoading(false);
       }
     },
     [fetcher],

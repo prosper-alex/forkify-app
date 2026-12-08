@@ -4,8 +4,15 @@ import { useShoppingList } from "../contexts/ShoppingListContext.jsx";
 import useDocumentTitle from "../hooks/useDocumentTitle.jsx";
 
 export default function ShoppingListPage() {
-  const { toBuy, checked, addItems, toggleChecked, removeItem, clearChecked, clearAll } =
-    useShoppingList();
+  const {
+    toBuy,
+    checked,
+    addItems,
+    toggleChecked,
+    removeItem,
+    clearChecked,
+    clearAll,
+  } = useShoppingList();
   const [draft, setDraft] = useState({ name: "", quantity: "" });
   const [notice, setNotice] = useState(null);
   useDocumentTitle("Shopping List");
@@ -21,7 +28,15 @@ export default function ShoppingListPage() {
   const copyText = useMemo(() => {
     const lines = [
       ...toBuy.map((i) => `- ${i.quantity ? `${i.quantity} ` : ""}${i.name}`),
-      ...(checked.length ? ["", "Checked:", ...checked.map((i) => `- ${i.quantity ? `${i.quantity} ` : ""}${i.name}`)] : []),
+      ...(checked.length
+        ? [
+            "",
+            "Checked:",
+            ...checked.map(
+              (i) => `- ${i.quantity ? `${i.quantity} ` : ""}${i.name}`,
+            ),
+          ]
+        : []),
     ];
     return lines.join("\n").trim();
   }, [toBuy, checked]);
@@ -42,7 +57,10 @@ export default function ShoppingListPage() {
       await navigator.clipboard.writeText(copyText);
       setNotice({ type: "success", text: "Copied to clipboard." });
     } catch {
-      setNotice({ type: "info", text: "Copy failed — your browser may block clipboard access." });
+      setNotice({
+        type: "info",
+        text: "Copy failed — your browser may block clipboard access.",
+      });
     }
   };
 
@@ -53,15 +71,27 @@ export default function ShoppingListPage() {
         eyebrow="Shopping List"
         action={
           <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-sm btn-outline" onClick={clearChecked}>
-            Clear checked
-          </button>
-          <button type="button" className="btn btn-sm btn-outline" onClick={clearAll}>
-            Clear all
-          </button>
-          <button type="button" className="btn btn-sm btn-primary" onClick={handleCopy}>
-            Copy list
-          </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline"
+              onClick={clearChecked}
+            >
+              Clear checked
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline"
+              onClick={clearAll}
+            >
+              Clear all
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              onClick={handleCopy}
+            >
+              Copy list
+            </button>
           </div>
         }
       />
@@ -84,7 +114,8 @@ export default function ShoppingListPage() {
           <input
             value={draft.name}
             onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))}
-            className="input input-bordered flex-1"
+            aria-label="Item name"
+            className="input input-bordered w-full min-w-0 flex-1"
             placeholder="Add item (e.g., basil)"
             onKeyDown={(e) => {
               if (e.key === "Enter") handleAdd();
@@ -92,8 +123,11 @@ export default function ShoppingListPage() {
           />
           <input
             value={draft.quantity}
-            onChange={(e) => setDraft((d) => ({ ...d, quantity: e.target.value }))}
-            className="input input-bordered sm:w-40"
+            onChange={(e) =>
+              setDraft((d) => ({ ...d, quantity: e.target.value }))
+            }
+            aria-label="Quantity (optional)"
+            className="input input-bordered w-full min-w-0 sm:w-40"
             placeholder="Qty (optional)"
             onKeyDown={(e) => {
               if (e.key === "Enter") handleAdd();
@@ -127,19 +161,29 @@ export default function ShoppingListPage() {
       {toBuy.length === 0 && checked.length === 0 && (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-base-300 bg-base-100 p-10 text-center">
           <p className="text-lg font-semibold">List is empty</p>
-          <p className="text-base-content/70">Add ingredients from any recipe to see them here.</p>
+          <p className="text-base-content/70">
+            Add ingredients from any recipe to see them here.
+          </p>
         </div>
       )}
     </section>
   );
 }
 
-function ListSection({ title, items, emptyLabel = "No items here.", onToggle, onRemove }) {
+function ListSection({
+  title,
+  items,
+  emptyLabel = "No items here.",
+  onToggle,
+  onRemove,
+}) {
   return (
     <div className="rounded-2xl border border-base-200 bg-base-100 p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-lg font-semibold">{title}</h3>
-        <span className="text-xs text-base-content/60">{items.length} items</span>
+        <span className="text-xs text-base-content/60">
+          {items.length} items
+        </span>
       </div>
       {items.length === 0 ? (
         <p className="text-sm text-base-content/70">{emptyLabel}</p>
@@ -152,15 +196,25 @@ function ListSection({ title, items, emptyLabel = "No items here.", onToggle, on
             >
               <input
                 type="checkbox"
-                className="checkbox checkbox-sm"
+                aria-label={`Mark ${item.name} as ${item.checked ? "to buy" : "checked"}`}
+                className="checkbox checkbox-sm shrink-0"
                 checked={Boolean(item.checked)}
                 onChange={() => onToggle?.(item.id)}
               />
-              <div className="flex-1">
+              <div className="min-w-0 flex-1 break-words">
                 <p className="text-sm font-medium">{item.name}</p>
-                {item.quantity && <p className="text-xs text-base-content/60">{item.quantity}</p>}
+                {item.quantity && (
+                  <p className="text-xs text-base-content/60">
+                    {item.quantity}
+                  </p>
+                )}
               </div>
-              <button type="button" className="btn btn-xs btn-ghost" onClick={() => onRemove?.(item.id)}>
+              <button
+                type="button"
+                aria-label={`Remove ${item.name}`}
+                className="btn btn-sm btn-ghost shrink-0"
+                onClick={() => onRemove?.(item.id)}
+              >
                 ✕
               </button>
             </li>

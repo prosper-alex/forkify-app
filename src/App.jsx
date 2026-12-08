@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import HomePage from "./pages/index.jsx";
 import AboutPage from "./pages/about.jsx";
 import CategoriesPage from "./pages/CategoriesPage.jsx";
@@ -16,6 +16,21 @@ import { useShoppingList } from "./contexts/ShoppingListContext.jsx";
 
 function App() {
   const [navOpen, setNavOpen] = useState(false);
+  const location = useLocation();
+  useEffect(() => {
+    setNavOpen(false);
+    if (location.hash) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
+  }, [location]);
+  useEffect(() => {
+    if (!navOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setNavOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [navOpen]);
   const { count: bookmarksCount } = useBookmarks();
   const { count: shoppingCount } = useShoppingList();
   const navLinkClass = ({ isActive }) =>
@@ -35,14 +50,14 @@ function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-base-200 text-base-content">
+    <div className="flex min-h-screen flex-col bg-base-200 text-base-content">
       <header className="sticky top-0 z-30 bg-base-100/90 shadow backdrop-blur">
-        <div className="container mx-auto flex items-center justify-between px-4 py-3 md:px-6">
+        <div className="container mx-auto flex items-center justify-between gap-4 px-4 py-3 md:px-6">
           <div className="flex items-center gap-3">
             <Link to="/" className="flex items-center gap-2 font-semibold">
               <img
                 src="/favicon.png"
-                className="h-9 w-100%"
+                className="h-9 w-auto max-w-full"
                 alt="Forkify logo"
               />
             </Link>
@@ -50,17 +65,20 @@ function App() {
 
           <button
             type="button"
-            className="btn btn-ghost btn-sm transition-all duration-300 ease-out hover:scale-105 hover:bg-amber-100/70 active:scale-95 active:duration-100 md:hidden"
+            className="btn btn-ghost min-h-11 min-w-11 lg:hidden"
             aria-label="Toggle navigation"
             aria-expanded={navOpen}
-            onClick={() => setNavOpen((open) => !open)}>
+            aria-controls="mobile-navigation"
+            onClick={() => setNavOpen((open) => !open)}
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               fill="none"
               viewBox="0 0 24 24"
               strokeWidth="1.5"
               stroke="currentColor"
-              className="h-5 w-5">
+              className="h-5 w-5"
+            >
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -69,22 +87,27 @@ function App() {
             </svg>
           </button>
 
-          <nav className="hidden items-center gap-2 md:flex">
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-2 lg:flex"
+          >
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
-                className={navLinkClass}>
+                className={navLinkClass}
+              >
                 {item.label}
               </NavLink>
             ))}
-            <a
+            <Link
               className="btn btn-sm bg-amber-500 text-white shadow-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-amber-600 hover:shadow-md active:scale-95 active:duration-100"
-              href="#recipes"
-              onClick={() => setNavOpen(false)}>
+              to="/#recipes"
+              onClick={() => setNavOpen(false)}
+            >
               Browse recipes
-            </a>
+            </Link>
             <NavBadgeIcons
               bookmarks={bookmarksCount}
               shopping={shoppingCount}
@@ -92,32 +115,43 @@ function App() {
           </nav>
         </div>
 
-        <div
-          className={`overflow-hidden border-t border-base-200 bg-base-100 transition-all duration-300 ease-out md:hidden ${
-            navOpen ? "max-h-80 opacity-100" : "max-h-0 opacity-0"
-          }`}>
-          <nav className="container mx-auto flex flex-col gap-2 px-4 py-3">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={navLinkClass}
-                onClick={() => setNavOpen(false)}>
-                {item.label}
-              </NavLink>
-            ))}
-            <a
-              className="btn btn-sm bg-amber-500 text-white shadow-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-amber-600 hover:shadow-md active:scale-95 active:duration-100"
-              href="#recipes"
-              onClick={() => setNavOpen(false)}>
-              Browse recipes
-            </a>
-          </nav>
-        </div>
+        {navOpen && (
+          <div
+            id="mobile-navigation"
+            className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-base-200 bg-base-100 lg:hidden"
+          >
+            <nav
+              aria-label="Mobile navigation"
+              className="container mx-auto flex flex-col gap-2 px-4 py-3 [&_.btn]:min-h-11"
+            >
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={navLinkClass}
+                  onClick={() => setNavOpen(false)}
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+              <Link
+                className="btn btn-sm bg-amber-500 text-white shadow-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:scale-[1.02] hover:bg-amber-600 hover:shadow-md active:scale-95 active:duration-100"
+                to="/#recipes"
+                onClick={() => setNavOpen(false)}
+              >
+                Browse recipes
+              </Link>
+              <NavBadgeIcons
+                bookmarks={bookmarksCount}
+                shopping={shoppingCount}
+              />
+            </nav>
+          </div>
+        )}
       </header>
 
-      <main className="container mx-auto flex flex-1 px-6 py-12">
+      <main className="container mx-auto w-full min-w-0 flex-1 px-4 py-6 sm:py-8 md:px-6 lg:py-12">
         <Routes>
           <Route element={<HomePage />} path="/" />
           <Route element={<MealDetailPage />} path="/meal/:id" />

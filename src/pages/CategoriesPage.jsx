@@ -21,11 +21,13 @@ export default function CategoriesPage() {
   useDocumentTitle("Categories");
 
   return (
-    <section className="flex flex-col gap-6 pb-12">
+    <section className="flex w-full min-w-0 flex-col gap-6 pb-12">
       <PageTitle
         title="Categories"
         subtitle="Browse by type"
-        action={<button className="btn btn-sm btn-primary">Random category</button>}
+        action={
+          <button className="btn btn-sm btn-primary">Random category</button>
+        }
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {sampleCategories.map((cat) => (
